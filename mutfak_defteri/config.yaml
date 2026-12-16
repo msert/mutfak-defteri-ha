@@ -1,0 +1,23 @@
+# Home Assistant uygulaması (eski adıyla eklenti). build.sh sürüm numarasını doldurur.
+name: Mutfak defteri
+version: "0.0.0"
+slug: mutfak_defteri
+description: Ev için tarif defteri, alışveriş listesi ve Instagram'dan tarif alma
+url: https://github.com/msert/mutfak-defteri-ha
+arch:
+  - aarch64
+  - amd64
+init: true
+startup: application
+boot: auto
+ports:
+  8000/tcp: 8000
+ports_description:
+  8000/tcp: Uygulamanın web arayüzü
+webui: http://[HOST]:[PORT:8000]/
+watchdog: http://[HOST]:[PORT:8000]/api/health
+# Uygulamanın verisi (tarifler, fotoğraflar, videolar) Home Assistant yedeklerine girmez;
+# kendi Google Drive yedeği var. HA yedeğinde sadece uygulamanın kendisi kalır.
+backup_exclude:
+  - "*"
+image: ghcr.io/msert/mutfak-defteri

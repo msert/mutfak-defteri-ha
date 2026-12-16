@@ -1,0 +1,31 @@
+name: surum
+
+# ghcr.io/msert/mutfak-defteri'deki en yeni 1.0.N imajını bulur ve config.yaml'daki sürümü
+# ona çeker. Anahtar gerekmez: imaj herkese açık, bu depoya da kendi jetonuyla yazar.
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  surum:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: En yeni imajı bul
+        run: |
+          # İmaj henüz yoksa ya da herkese açık değilse sessizce çıkar (hata e-postası gelmesin).
+          TOKEN=$(curl -fsS "https://ghcr.io/token?scope=repository:msert/mutfak-defteri:pull" | jq -r .token) || exit 0
+          LATEST=$(curl -fsS -H "Authorization: Bearer $TOKEN" https://ghcr.io/v2/msert/mutfak-defteri/tags/list \
+            | jq -r '.tags[]' | grep -E '^[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -1) || exit 0
+          CURRENT=$(sed -n 's/^version: "\(.*\)"$/\1/p' mutfak_defteri/config.yaml)
+          echo "imaj: $LATEST, depo: $CURRENT"
+          [ -n "$LATEST" ] && [ "$LATEST" != "$CURRENT" ] || exit 0
+          sed -i "s/^version: .*/version: \"$LATEST\"/" mutfak_defteri/config.yaml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "Mutfak defteri $LATEST"
+          git push
