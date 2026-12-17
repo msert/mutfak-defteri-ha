@@ -1,6 +1,6 @@
 # Home Assistant uygulaması (eski adıyla eklenti). build.sh sürüm numarasını doldurur.
 name: Mutfak defteri
-version: "1.0.56"
+version: "1.0.58"
 slug: mutfak_defteri
 description: Ev için tarif defteri, alışveriş listesi ve Instagram'dan tarif alma
 url: https://github.com/msert/mutfak-defteri-ha
